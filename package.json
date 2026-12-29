@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "stamp": "node scripts/stamp.mjs",
-    "test": "node --test tests/",
+    "test": "node --test",
     "data": "python scripts/fetch_sources.py && node scripts/build-data.mjs",
     "books": "node scripts/build-books.mjs"
   }
