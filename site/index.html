@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learn Chinese by reading</title>
+<meta name="description" content="Read Chinese books and sentences, and tap any word for its pinyin and meaning. Works offline.">
+<meta name="theme-color" content="#f5f7f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121917" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="bar">
+  <nav aria-label="Main">
+    <a href="#/books" data-tab="books">Books</a>
+    <a href="#/sentences" data-tab="sentences">Sentences</a>
+  </nav>
+  <p id="offline" role="status"></p>
+</header>
+<div class="layout">
+  <main id="view" tabindex="-1"><p class="loading">Loading the dictionary…</p></main>
+  <aside id="lookup" aria-label="Word lookup" aria-live="polite" hidden></aside>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

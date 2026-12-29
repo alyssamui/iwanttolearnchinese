@@ -1,0 +1,34 @@
+[
+ {
+  "id": "sanwen",
+  "title": "现代散文四篇",
+  "english": "Four Short Essays",
+  "author": "许地山、朱自清",
+  "note": "A page or two each. A good place to start.",
+  "chapters": 4
+ },
+ {
+  "id": "nahan",
+  "title": "呐喊",
+  "english": "Call to Arms",
+  "author": "鲁迅",
+  "note": "Lu Xun’s first story collection.",
+  "chapters": 17
+ },
+ {
+  "id": "zhaohua-xishi",
+  "title": "朝花夕拾",
+  "english": "Dawn Blossoms Plucked at Dusk",
+  "author": "鲁迅",
+  "note": "Lu Xun’s childhood memories.",
+  "chapters": 12
+ },
+ {
+  "id": "xiyouji",
+  "title": "西游记",
+  "english": "Journey to the West",
+  "author": "吴承恩",
+  "note": "The Monkey King classic. Older language, 100 chapters.",
+  "chapters": 102
+ }
+]
