@@ -64,22 +64,30 @@ export async function readerView(view, id) {
     else scrollTo(0, 0);
   }
 
+  function track() {
+    // First paragraph still showing below the toolbars, by binary search as chapters can be long.
+    let lo = 0, hi = paragraphs.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (paragraphs[mid].getBoundingClientRect().bottom > 120) hi = mid; else lo = mid + 1;
+    }
+    if (paragraphs.length && lo !== place.paragraph) { place.paragraph = lo; remember(); }
+  }
   let timer;
-  const onScroll = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      // First paragraph still showing below the toolbars, by binary search as chapters can be long.
-      let lo = 0, hi = paragraphs.length - 1;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (paragraphs[mid].getBoundingClientRect().bottom > 120) hi = mid; else lo = mid + 1;
-      }
-      if (paragraphs.length && lo !== place.paragraph) { place.paragraph = lo; remember(); }
-    }, 200);
-  };
+  const onScroll = () => { clearTimeout(timer); timer = setTimeout(track, 200); };
+  // Phones may freeze or close the app the moment it is hidden, before the timer runs.
+  const onHide = () => { if (document.visibilityState === 'hidden') track(); };
 
   draw();
   remember();
   addEventListener('scroll', onScroll, { passive: true });
-  return () => { clearTimeout(timer); removeEventListener('scroll', onScroll); };
+  addEventListener('pagehide', track);
+  document.addEventListener('visibilitychange', onHide);
+  return () => {
+    clearTimeout(timer);
+    track();
+    removeEventListener('scroll', onScroll);
+    removeEventListener('pagehide', track);
+    document.removeEventListener('visibilitychange', onHide);
+  };
 }

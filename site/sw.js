@@ -19,7 +19,7 @@ const FILES = {
  "js/library.js": "7a3330b6ecc5",
  "js/lookup.js": "5cda3e7f94cb",
  "js/main.js": "5fe8b102be12",
- "js/reader.js": "c373e71bc442",
+ "js/reader.js": "7bffc04cfc6a",
  "js/schedule.js": "9b09341d8bfc",
  "js/sentences.js": "3fa03e33499c",
  "js/store.js": "bcd2c68b4dc0",
