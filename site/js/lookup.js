@@ -1,6 +1,6 @@
 // Tappable Chinese text, and the panel that explains whatever was tapped.
 import { h } from './dom.js';
-import { listenButton, stopSpeaking } from './speech.js';
+import { listenToReading, stopSpeaking } from './speech.js';
 import { scriptLang, shownWord } from './script.js';
 import { syllables, toneOf } from './text.js';
 
@@ -88,13 +88,13 @@ function show(word, glyph = shownWord(word), backTo, traditional) {
     h('.top', null,
       h('.word', { lang: scriptLang() }, glyph),
       h('div', null,
-        listenButton(() => word, note),
         backTo && h('button.quiet', { onclick: () => show(backTo) }, 'Back to ', h('span', { lang: scriptLang() }, shownWord(backTo))),
         h('button.quiet', { onclick: clearLookup }, 'Close'))),
     note,
     entry?.level ? h('p.level', null, `HSK ${entry.level === 7 ? '7–9' : entry.level}`) : '',
     ...readings.map((r) => h('.reading', null,
-      h('p.py', { lang: 'zh-Latn' }, colored(r.pinyin)),
+      h('.say', null, h('p.py', { lang: 'zh-Latn' }, colored(r.pinyin)),
+        listenToReading(word, r.pinyin, r.pinyin === entry.readings[0].pinyin, note)),
       h(r.meanings.length > 1 ? 'ol' : 'ol.one', null, r.meanings.map((m) => h('li', null, m))))),
     readings.length ? '' : h('p.hint', null, 'Not in the dictionary. It may be a rare character.'),
     chars.length > 1 ? h('.parts', null, chars.map((c, i) => part(c, glyphs[i], origins[i], inWord?.[i], word))) : '',

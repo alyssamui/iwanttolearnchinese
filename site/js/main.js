@@ -3,6 +3,7 @@ import { Dictionary, parseConversion } from './text.js';
 import { clearLookup, hideLookup, setDictionary } from './lookup.js';
 import { libraryView, setLibrary } from './library.js';
 import { setScriptDictionary } from './script.js';
+import { setSpeechDictionary } from './speech.js';
 import { readerView } from './reader.js';
 import { sentencesView } from './sentences.js';
 
@@ -62,6 +63,7 @@ try {
   const dictionary = new Dictionary(dict);
   setDictionary(dictionary);
   setScriptDictionary(dictionary);
+  setSpeechDictionary(dictionary);
   setLibrary(JSON.parse(index), parseConversion(t2s));
   addEventListener('hashchange', route);
   addEventListener('library-changed', () => { if (/^(#\/books|#?\/?)$/.test(location.hash)) route(); });

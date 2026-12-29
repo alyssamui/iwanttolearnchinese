@@ -110,6 +110,7 @@ body.looking main { padding-bottom: 50vh; }
 #lookup .level { font-size: .8125rem; color: var(--soft); }
 .reading { margin-top: .6rem; }
 .reading .py { font-size: 1.3rem; font-weight: 600; }
+.reading .say { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .reading ol { margin: .15rem 0 0; padding-left: 1.4rem; }
 .reading ol.one { list-style: none; padding-left: 0; }
 .reading li { overflow-wrap: anywhere; }

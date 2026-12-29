@@ -155,7 +155,8 @@ export async function libraryView(view) {
         h('p', null, h('label', { for: 'paste-text' }, 'Chinese text'), text),
         h('button', { onclick: () => importing(() => fromText(title.value.trim() || text.value.trim().slice(0, 12), text.value)) }, 'Add text'))),
     h('p.credits', null, 'Dictionary: ', ext('https://cc-cedict.org/', 'CC-CEDICT'), ' (CC BY-SA 4.0). Sentences: ',
-      ext('https://tatoeba.org/', 'Tatoeba'), ' (CC BY 2.0). Books: ', ext('https://zh.wikisource.org/', 'Chinese Wikisource'), '.')));
+      ext('https://tatoeba.org/', 'Tatoeba'), ' (CC BY 2.0). Recordings: ',
+      ext('https://github.com/hugolpz/audio-cmn', 'Yue Tan and Chen Wang, audio-cmn'), ' (CC BY-SA). Books: ', ext('https://zh.wikisource.org/', 'Chinese Wikisource'), '.')));
 }
 
 const ext = (href, label) => h('a', { href, target: '_blank', rel: 'noopener' }, label);

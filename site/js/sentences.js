@@ -2,7 +2,7 @@ import { h } from './dom.js';
 import { clearLookup, makeTappable, words } from './lookup.js';
 import { scriptLang, traditionalButton } from './script.js';
 import { learned, settings } from './store.js';
-import { listenButton } from './speech.js';
+import { listenToText, stopSpeaking } from './speech.js';
 import { answer, now, pick } from './schedule.js';
 
 const LEVELS = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'Advanced'];
@@ -42,7 +42,7 @@ export async function sentencesView(view) {
   const note = h('p.hint', { role: 'status' });
   const buttons = h('div', null,
     note,
-    h('.row', null, listenButton(() => current.zh, note), pinyin, traditionalButton(draw), meaning),
+    h('.row', null, listenToText(() => current.zh, note), pinyin, traditionalButton(draw), meaning),
     h('.row', null, h('button', { onclick: respond(false) }, 'Show again soon'), h('button.primary', { onclick: respond(true) }, 'Got it')));
 
   view.replaceChildren(h('.study', null, h('.head', null, level, count), card, buttons));
@@ -81,4 +81,5 @@ export async function sentencesView(view) {
   }
 
   setLevel();
+  return stopSpeaking;
 }
