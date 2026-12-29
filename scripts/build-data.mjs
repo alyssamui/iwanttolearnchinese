@@ -35,19 +35,51 @@ for (const m of src('kHanyuPinlu.txt').toString().matchAll(/^U\+\w+: (\S+)\s+# (
 // Most common reading when the character stands alone, where the source orders by overall use.
 for (const [c, p] of Object.entries({ 长: 'cháng', 还: 'hái', 得: 'de', 地: 'de', 着: 'zhe', 都: 'dōu', 只: 'zhǐ', 为: 'wèi', 和: 'hé', 好: 'hǎo', 要: 'yào', 大: 'dà', 会: 'huì', 没: 'méi', 说: 'shuō', 看: 'kàn', 那: 'nà', 了: 'le', 过: 'guò', 给: 'gěi', 行: 'xíng', 东西: 'dōng xi', 地方: 'dì fang', 多少: 'duō shao', 便: 'biàn', 吧: 'ba', 吗: 'ma', 呢: 'ne', 啊: 'a' })) usual.set(c, [p]);
 
+// Usual traditional forms of single characters, most common first
+const s2t = new Map();
+for (const line of src('STCharacters.txt').toString().split('\n')) {
+  if (!line || line.startsWith('#')) continue;
+  const [s, t] = line.split('\t');
+  s2t.set(s, t.trim().split(' '));
+}
+// Standing alone these usually mean "inside" and "o'clock".
+s2t.set('里', ['裡']);
+s2t.set('钟', ['鐘']);
+
 // CC-CEDICT, grouped by simplified word, then by reading
 const words = new Map();
+const forms = new Map(); // word -> [{traditional, pinyin}], leaving out mere variants
 for (const line of gunzipSync(src('cedict_1_0_ts_utf-8_mdbg.txt.gz')).toString().split(/\r?\n/)) {
   const m = /^(\S+) (\S+) \[([^\]]+)\] \/(.*)\/$/.exec(line);
   if (!m || !allHan(m[2])) continue;
-  const [, , simp, py, defs] = m;
+  const [, trad, simp, py, defs] = m;
   const pinyin = toneMarks(py);
+  if (!/^(old |archaic |Japanese |erroneous |ancient )?variant of /i.test(defs)) {
+    if (!forms.has(simp)) forms.set(simp, []);
+    forms.get(simp).push({ trad, pinyin });
+  }
   if (!words.has(simp)) words.set(simp, new Map());
   const readings = words.get(simp);
   if (!readings.has(pinyin)) readings.set(pinyin, new Set());
   for (const d of defs.split('/')) if (d) readings.get(pinyin).add(tidyMeaning(d).replace(/\t/g, ' '));
 }
 const isVariant = (d) => /^(old |archaic |Japanese |erroneous |ancient )?variant of /i.test(d);
+/** The traditional form to show for a word, given its most common reading. */
+function traditional(word, pinyin) {
+  const all = forms.get(word) ?? [];
+  if ([...word].length === 1) {
+    const usualForm = (s2t.get(word) ?? []).find((t) => all.some((f) => f.trad === t));
+    if (usualForm) return usualForm;
+  }
+  return (all.find((f) => f.pinyin === pinyin) ?? all[0])?.trad ?? word;
+}
+/** For a character that merges several traditional ones: "|" and those this reading belongs to. */
+function merged(word, pinyin) {
+  const all = forms.get(word) ?? [];
+  if ([...word].length > 1 || new Set(all.map((f) => f.trad)).size < 2) return '';
+  const own = new Set(all.filter((f) => f.pinyin === pinyin).map((f) => f.trad));
+  return own.size ? `|${[...own].join('')}` : '';
+}
 const lines = [];
 for (const [word, readings] of words) {
   const rank = ([pinyin, defs]) => {
@@ -59,7 +91,8 @@ for (const [word, readings] of words) {
   };
   let list = [...readings].map(([p, d]) => [p, [...d].sort((a, b) => isVariant(a) - isVariant(b))]);
   list.sort((a, b) => rank(a) - rank(b));
-  lines.push([word, freq.get(word) ?? 0, hsk.get(word) ?? 0, ...list.flatMap(([p, d]) => [p, d.join('/')])].join('\t'));
+  const trad = traditional(word, list[0][0]);
+  lines.push([word, freq.get(word) ?? 0, `${hsk.get(word) ?? 0}${trad === word ? '' : ` ${trad}`}`, ...list.flatMap(([p, d]) => [p + merged(word, p), d.join('/')])].join('\t'));
 }
 const dictText = lines.join('\n');
 out('dict.txt', dictText);

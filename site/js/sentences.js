@@ -1,6 +1,8 @@
 import { h } from './dom.js';
 import { clearLookup, makeTappable, words } from './lookup.js';
+import { scriptLang, traditionalButton } from './script.js';
 import { learned, settings } from './store.js';
+import { listenButton } from './speech.js';
 import { answer, now, pick } from './schedule.js';
 
 const LEVELS = ['HSK 1', 'HSK 2', 'HSK 3', 'HSK 4', 'HSK 5', 'HSK 6', 'Advanced'];
@@ -37,8 +39,10 @@ export async function sentencesView(view) {
     learned.save();
     next();
   };
+  const note = h('p.hint', { role: 'status' });
   const buttons = h('div', null,
-    h('.row', null, pinyin, meaning),
+    note,
+    h('.row', null, listenButton(() => current.zh, note), pinyin, traditionalButton(draw), meaning),
     h('.row', null, h('button', { onclick: respond(false) }, 'Show again soon'), h('button.primary', { onclick: respond(true) }, 'Got it')));
 
   view.replaceChildren(h('.study', null, h('.head', null, level, count), card, buttons));
@@ -48,6 +52,7 @@ export async function sentencesView(view) {
   function next() {
     current = pick(pool, learned.value, { skip: current?.id });
     showPinyin = false;
+    note.textContent = '';
     english.textContent = '';
     meaning.setAttribute('aria-pressed', false);
     let known = 0, due = 0;
@@ -70,6 +75,7 @@ export async function sentencesView(view) {
     }
     pinyin.setAttribute('aria-pressed', showPinyin);
     zh.classList.toggle('pinyin', showPinyin);
+    zh.lang = scriptLang();
     zh.replaceChildren(...words(current.zh, showPinyin));
     source.replaceChildren('Sentence by ', h('a', { href: `https://tatoeba.org/en/sentences/show/${current.id}`, target: '_blank', rel: 'noopener' }, `${current.author} on Tatoeba`));
   }

@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { loadBook } from './library.js';
 import { clearLookup, makeTappable, words } from './lookup.js';
+import { scriptLang, shown, traditionalButton } from './script.js';
 import { places, settings } from './store.js';
 
 const SIZES = [1.125, 1.25, 1.5, 1.75, 2, 2.5];
@@ -16,8 +17,13 @@ export async function readerView(view, id) {
 
   const name = (c, i) => c.title || (last ? `${i + 1}` : book.title);
   const picker = h('select', { 'aria-label': 'Chapter', lang: 'zh-Hans', onchange: () => go(picker.selectedIndex) },
-    book.chapters.map((c, i) => h('option', null, name(c, i))));
+    book.chapters.map(() => h('option')));
+  const nameChapters = () => {
+    picker.lang = text.lang = scriptLang();
+    book.chapters.forEach((c, i) => { picker.options[i].textContent = shown(name(c, i)); });
+  };
   const pinyin = h('button', { onclick: () => { settings.value.pinyin = !settings.value.pinyin; settings.save(); draw(); } }, 'Pinyin');
+  const traditional = traditionalButton(() => { track(); nameChapters(); draw(); });
   const resize = (by) => () => {
     const at = SIZES.indexOf(settings.value.size) + by;
     if (SIZES[at]) { settings.value.size = SIZES[at]; settings.save(); draw(); }
@@ -29,7 +35,7 @@ export async function readerView(view, id) {
   const prev = h('button', { onclick: () => go(place.chapter - 1) }, 'Previous chapter');
   const next = h('button.primary', { onclick: () => go(place.chapter + 1) }, 'Next chapter');
 
-  view.replaceChildren(h('.tools', null, picker, pinyin, smaller, larger), text, last ? h('.turn', null, prev, next) : '');
+  view.replaceChildren(h('.tools', null, picker, pinyin, traditional, smaller, larger), text, last ? h('.turn', null, prev, next) : '');
 
   function go(chapter) {
     place = { chapter, paragraph: 0 };
@@ -78,6 +84,7 @@ export async function readerView(view, id) {
   // Phones may freeze or close the app the moment it is hidden, before the timer runs.
   const onHide = () => { if (document.visibilityState === 'hidden') track(); };
 
+  nameChapters();
   draw();
   remember();
   addEventListener('scroll', onScroll, { passive: true });

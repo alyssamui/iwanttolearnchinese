@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { books, places } from './store.js';
 import { fromText, readFile } from './importers.js';
 import { downloadChapters, openBook, search } from './wikisource.js';
+import { scriptLang, shown } from './script.js';
 import { toSimplified } from './text.js';
 
 let preloaded = [];
@@ -70,7 +71,7 @@ export async function libraryView(view) {
     const at = places.value[b.id];
     return h('li', null,
       h('a.open', { href: `#/read/${b.id}` },
-        h('.name', { lang: 'zh-Hans' }, b.title),
+        h('.name', { lang: scriptLang() }, shown(b.title)),
         h('.meta', null, [b.english, b.note].filter(Boolean).join('. ') || `${count} ${count === 1 ? 'chapter' : 'chapters'}`),
         at ? h('.place', null, count > 1 ? `Continue at chapter ${at.chapter + 1} of ${count}` : 'Continue reading') : ''),
       extra ?? '');
@@ -114,7 +115,7 @@ export async function libraryView(view) {
   };
   const list = (found) => {
     results.replaceChildren(...found.map((r) => h('li', null,
-      h('.text', { lang: 'zh-Hans' }, h('.name', null, toSimplified(r.title, t2s)), r.snippet ? h('.meta', null, toSimplified(r.snippet, t2s)) : ''),
+      h('.text', { lang: scriptLang() }, h('.name', null, shown(toSimplified(r.title, t2s))), r.snippet ? h('.meta', null, shown(toSimplified(r.snippet, t2s))) : ''),
       h('button', { onclick: () => add(r.page ?? r.title), 'aria-label': `Add ${toSimplified(r.title, t2s)}` }, 'Add'))));
     results.hidden = false;
   };

@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { Dictionary, parseConversion } from './text.js';
 import { clearLookup, hideLookup, setDictionary } from './lookup.js';
 import { libraryView, setLibrary } from './library.js';
+import { setScriptDictionary } from './script.js';
 import { readerView } from './reader.js';
 import { sentencesView } from './sentences.js';
 
@@ -58,7 +59,9 @@ async function offline() {
 
 try {
   const [dict, t2s, index] = await Promise.all([text('data/dict.txt'), text('data/t2s.txt'), text('data/books/index.json')]);
-  setDictionary(new Dictionary(dict));
+  const dictionary = new Dictionary(dict);
+  setDictionary(dictionary);
+  setScriptDictionary(dictionary);
   setLibrary(JSON.parse(index), parseConversion(t2s));
   addEventListener('hashchange', route);
   addEventListener('library-changed', () => { if (/^(#\/books|#?\/?)$/.test(location.hash)) route(); });

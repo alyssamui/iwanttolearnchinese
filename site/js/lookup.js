@@ -1,5 +1,7 @@
 // Tappable Chinese text, and the panel that explains whatever was tapped.
 import { h } from './dom.js';
+import { listenButton, stopSpeaking } from './speech.js';
+import { scriptLang, shownWord } from './script.js';
 import { syllables, toneOf } from './text.js';
 
 let dict;
@@ -14,12 +16,13 @@ export function words(text, withPinyin) {
   return dict.segment(text).map((t) => {
     if (!t.word) return document.createTextNode(t.text);
     const span = h('span.w');
-    span.dataset.w = t.text;
+    span.dataset.w = t.text; // always simplified, which is what the dictionary is keyed by
+    const glyphs = shownWord(t.text);
     const pinyin = withPinyin && dict.get(t.text)?.readings[0].pinyin;
-    if (!pinyin) span.textContent = t.text;
+    if (!pinyin) span.textContent = glyphs;
     else {
       const parts = syllables(t.text, pinyin);
-      const chars = parts ? [...t.text] : [t.text];
+      const chars = parts ? [...glyphs] : [glyphs];
       span.append(...chars.map((c, i) => h('ruby', null, c, h('rt', { lang: 'zh-Latn' }, parts ? parts[i] : pinyin))));
     }
     return span;
@@ -49,6 +52,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') select(null); });
 function select(span) {
   selected?.classList.remove('on');
   selected = span;
+  stopSpeaking();
   if (!span) return idle();
   span.classList.add('on');
   show(span.dataset.w);
@@ -71,23 +75,29 @@ wide.addEventListener('change', () => { if (!selected && document.body.classList
 
 const colored = (pinyin) => pinyin.split(' ').flatMap((s, i) => [i ? ' ' : '', h(`span.t${toneOf(s)}`, null, s)]);
 
-function show(word, backTo) {
+/** `glyph` is how the word was written where it was tapped: 发 may be 發 or 髮. */
+function show(word, glyph = shownWord(word), backTo, traditional) {
   const entry = dict.get(word);
-  const readings = entry?.readings ?? [];
+  const readings = traditional ? dict.readingsAs(word, traditional) : entry?.readings ?? [];
   const chars = [...word];
+  const glyphs = [...glyph];
+  const origins = [...(entry?.traditional ?? word)];
   const inWord = readings[0] && syllables(word, readings[0].pinyin);
+  const note = h('p.hint', { role: 'status' });
   panel.replaceChildren(
     h('.top', null,
-      h('.word', { lang: 'zh-Hans' }, word),
+      h('.word', { lang: scriptLang() }, glyph),
       h('div', null,
-        backTo && h('button.quiet', { onclick: () => show(backTo) }, 'Back to ', h('span', { lang: 'zh-Hans' }, backTo)),
+        listenButton(() => word, note),
+        backTo && h('button.quiet', { onclick: () => show(backTo) }, 'Back to ', h('span', { lang: scriptLang() }, shownWord(backTo))),
         h('button.quiet', { onclick: clearLookup }, 'Close'))),
+    note,
     entry?.level ? h('p.level', null, `HSK ${entry.level === 7 ? '7–9' : entry.level}`) : '',
     ...readings.map((r) => h('.reading', null,
       h('p.py', { lang: 'zh-Latn' }, colored(r.pinyin)),
       h(r.meanings.length > 1 ? 'ol' : 'ol.one', null, r.meanings.map((m) => h('li', null, m))))),
     readings.length ? '' : h('p.hint', null, 'Not in the dictionary. It may be a rare character.'),
-    chars.length > 1 ? h('.parts', null, chars.map((c, i) => part(c, inWord?.[i], word))) : '',
+    chars.length > 1 ? h('.parts', null, chars.map((c, i) => part(c, glyphs[i], origins[i], inWord?.[i], word))) : '',
   );
   panel.hidden = false;
   panel.scrollTop = 0;
@@ -97,12 +107,12 @@ function show(word, backTo) {
 const bare = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 /** One character of a longer word, glossed with the reading it has in that word. */
-function part(char, syllable, word) {
-  const all = dict.get(char)?.readings ?? [];
+function part(char, glyph, traditional, syllable, word) {
+  const all = dict.readingsAs(char, traditional);
   const r = (syllable && (all.find((x) => x.pinyin.toLowerCase() === syllable.toLowerCase())
     ?? all.find((x) => bare(x.pinyin) === bare(syllable)))) || all[0];
-  return h('button', { onclick: () => show(char, word) },
-    h('span.c', { lang: 'zh-Hans' }, char),
+  return h('button', { onclick: () => show(char, glyph, word, traditional) },
+    h('span.c', { lang: scriptLang() }, glyph),
     h('span.py', { lang: 'zh-Latn' }, colored(syllable ?? r?.pinyin ?? '')),
     h('span.gloss', null, r ? r.meanings.slice(0, 3).join('; ') : ''));
 }

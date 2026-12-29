@@ -28,6 +28,24 @@ test('puts the everyday reading first', () => {
   for (const [w, p] of Object.entries({ 的: 'de', 了: 'le', 长: 'cháng', 还: 'hái', 东西: 'dōng xi', 金刚: 'jīn gāng', 王: 'wáng', 女: 'nǚ', 不: 'bù', 是: 'shì', 我: 'wǒ' })) assert.equal(first(w), p, w);
 });
 
+test('converts simplified text to traditional word by word', () => {
+  const to = (s) => dict.toTraditional(s);
+  assert.equal(to('我喜欢学习中文。'), '我喜歡學習中文。');
+  assert.equal(to('他的头发很长，我发现了。'), '他的頭髮很長，我發現了。');
+  assert.equal(to('皇后以后在公里外的房子里。'), '皇后以後在公里外的房子裡。');
+  assert.equal(to('你在干什么？面条是干净的。'), '你在幹什麼？麵條是乾淨的。');
+  assert.equal(to('你好 world'), '你好 world');
+});
+
+test('explains a merged character by the traditional one the word uses', () => {
+  const first = (char, trad) => dict.readingsAs(char, trad)[0];
+  assert.match(first('发', '髮').meanings.join(), /hair/);
+  assert.equal(first('发', '發').pinyin, 'fā');
+  assert.equal(first('干', '乾').pinyin, 'gān');
+  assert.equal(first('干', '幹').pinyin, 'gàn');
+  assert.equal(first('学', '學').pinyin, 'xué');
+});
+
 test('tone marks', () => {
   assert.equal(toneMarks('nu:3 ren2'), 'nǚ rén');
   assert.equal(toneMarks('gui4 liu2 xue2 dou1'), 'guì liú xué dōu');

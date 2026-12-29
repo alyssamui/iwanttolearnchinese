@@ -4,6 +4,8 @@ A web app for studying simplified Chinese by reading. Tap any word for its pinyi
 After the first visit everything works without a connection.
 
 - **Books**: a reader with preloaded public-domain books. Add more by searching Chinese Wikisource, uploading a `.txt` or `.epub` file, or pasting text. Characters that form a word are grouped, and each character of a word can be looked up too.
+- **Listen**: hear any word or sentence, using the device's built-in Mandarin voice.
+- **繁體 button**: switches books and sentences to traditional characters. Lookups keep working.
 - **Sentences**: about 26,000 sentences written by native speakers, with English translations, sorted by estimated HSK level. "Got it" brings a sentence back after 1, 3, 7, 16, 35, then 90 days.
 
 ## Run it
@@ -42,6 +44,8 @@ To refresh the dictionary and sentences, delete `.sources/` and run `npm run dat
 
 ## Limits
 
+- Traditional characters are converted word by word from simplified, so a character with several traditional forms is occasionally wrong (一只猫 shows 只, not 隻).
+- Listen uses the device's own Mandarin voice, so quality varies. A device without one needs it added in its text-to-speech settings. A character with several readings is spoken with whichever the voice picks.
 - Word grouping is statistical and is sometimes wrong, mostly on names and older prose.
 - Pinyin above the text uses each word's most common reading. The lookup panel lists all of them.
 - Sentence levels are estimates: the level of the hardest word, from the 2021 HSK lists.

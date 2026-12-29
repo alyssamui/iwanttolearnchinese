@@ -15,6 +15,7 @@ URLS = [
     "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz",
     "https://raw.githubusercontent.com/fxsjy/jieba/master/jieba/dict.txt",
     "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/TSCharacters.txt",
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/master/data/dictionary/STCharacters.txt",
     "https://raw.githubusercontent.com/mozillazg/pinyin-data/master/kHanyuPinlu.txt",
     "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/main/complete.min.json",
     TATOEBA + "user_languages.tar.bz2",

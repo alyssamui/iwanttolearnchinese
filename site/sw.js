@@ -2,13 +2,13 @@
 // Every file is cached under its content hash, so an update only downloads what changed.
 const CACHE = 'files';
 const FILES = {
- "app.css": "64e5af889a40",
+ "app.css": "f4ec910f18fe",
  "data/books/index.json": "c84a184feac2",
  "data/books/nahan.json": "bcf5def1da6c",
  "data/books/sanwen.json": "0d05d6060133",
  "data/books/xiyouji.json": "6a61d926e386",
  "data/books/zhaohua-xishi.json": "11b8da75c547",
- "data/dict.txt": "8e980cb7fba0",
+ "data/dict.txt": "13c34013645c",
  "data/sentences.txt": "8d1faee43004",
  "data/t2s.txt": "26f0f042e0a1",
  "icons/icon-192.png": "b48a739350d3",
@@ -16,14 +16,16 @@ const FILES = {
  "index.html": "10b192ad4d89",
  "js/dom.js": "5c29698827ef",
  "js/importers.js": "070dbd481334",
- "js/library.js": "7a3330b6ecc5",
- "js/lookup.js": "5cda3e7f94cb",
- "js/main.js": "5fe8b102be12",
- "js/reader.js": "7bffc04cfc6a",
+ "js/library.js": "f2d87997bc2c",
+ "js/lookup.js": "d4e4681bf8f0",
+ "js/main.js": "fab58c749eb8",
+ "js/reader.js": "ba925fdf036f",
  "js/schedule.js": "9b09341d8bfc",
- "js/sentences.js": "3fa03e33499c",
+ "js/script.js": "e51e39ee1c58",
+ "js/sentences.js": "bb42d98c79ce",
+ "js/speech.js": "c780fc9e006f",
  "js/store.js": "bcd2c68b4dc0",
- "js/text.js": "5f734874cc22",
+ "js/text.js": "faba50bec382",
  "js/wikisource.js": "e7a17d0c1883",
  "manifest.webmanifest": "e99249dd1218"
 };

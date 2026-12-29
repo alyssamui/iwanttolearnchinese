@@ -7,7 +7,8 @@ const MAX_WORD = 10;
 
 /**
  * Dictionary file: one word per line, tab separated:
- *   word, frequency, HSK level (0 = none), then pairs of pinyin and "/"-joined meanings.
+ *   word, frequency, HSK level (0 = none) and the traditional form if it differs, then pairs of pinyin
+ *   (with "|" and its traditional characters where simplified merged several) and "/"-joined meanings.
  */
 export class Dictionary {
   constructor(source) {
@@ -29,12 +30,34 @@ export class Dictionary {
   get(word) {
     const hit = this.lines.get(word);
     if (!hit) return null;
-    const [level, ...cols] = hit.rest.split('\t');
+    const [info, ...cols] = hit.rest.split('\t');
+    const [level, traditional = word] = info.split(' ');
     const readings = [];
     for (let i = 0; i < cols.length; i += 2) {
-      readings.push({ pinyin: cols[i], meanings: cols[i + 1].split('/') });
+      const [pinyin, from = ''] = cols[i].split('|');
+      readings.push({ pinyin, from, meanings: cols[i + 1].split('/') });
     }
-    return { word, level: +level, readings };
+    return { word, traditional, level: +level, readings };
+  }
+
+  /** Readings of a character as used in some word: those of the same traditional character come first. */
+  readingsAs(char, traditional) {
+    const all = this.get(char)?.readings ?? [];
+    const own = all.filter((r) => r.from.includes(traditional));
+    return [...own, ...all.filter((r) => !own.includes(r))];
+  }
+
+  /** The traditional form of one word. */
+  traditional(word) {
+    const rest = this.lines.get(word)?.rest;
+    if (!rest) return word;
+    const info = rest.slice(0, rest.indexOf('\t'));
+    return info.split(' ')[1] ?? word;
+  }
+
+  /** Converting word by word gets 头发 and 发现 right, which character by character cannot. */
+  toTraditional(text) {
+    return this.segment(text).map((t) => (t.word ? this.traditional(t.text) : t.text)).join('');
   }
 
   /** Split a run of Chinese characters into the most probable sequence of dictionary words. */
